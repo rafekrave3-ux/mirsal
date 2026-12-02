@@ -44,3 +44,16 @@
 - Render Starter (من غير نوم): $7/شهر. باندويث زيادة: $0.15/GB.
 - R2 فوق الحد المجاني: $0.015/GB تخزين/شهر.
 - بديل صاحي دايماً ومجاني تقريباً: Fly.io Free ($5 رصيد/شهر) — شوف `fly.toml`.
+
+## Vercel (current: no card needed)
+- Render started requiring a credit card for identity verification (2026-12-02),
+  so the live deployment moved to Vercel Hobby (free, no card).
+- The Express app runs as one serverless function: `app.js` holds the app,
+  `server.js` is the long-running launcher, `api/index.js` is the Vercel entry.
+- `vercel.json` rewrites `/s/:id` to `/index.html`; static files come from `public/`.
+- Deploy: Vercel dashboard → Add New → Project → import `rafekrave3-ux/mirsal` →
+  set env vars `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`,
+  `R2_BUCKET=mirsal`, `STORAGE_DRIVER=r2`, `NODE_ENV=production` → Deploy.
+- Known Vercel Hobby limits: 4.5 MB per request body (uploads are one compressed
+  photo per request, so fine); function duration up to 300s (ZIP download of
+  100 photos streams from R2 and should fit — re-test on the live link).
