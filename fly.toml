@@ -1,0 +1,23 @@
+# Alternative deploy: Fly.io (always-on inside its $5/mo Free plan with a card).
+# Set the secrets first: fly secrets set R2_ACCOUNT_ID=... R2_ACCESS_KEY_ID=... R2_SECRET_ACCESS_KEY=... R2_BUCKET=mirsal SHARE_TOKEN_SECRET=$(openssl rand -hex 32)
+app = "mirsal"
+primary_region = "fra"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  NODE_ENV = "production"
+  STORAGE_DRIVER = "r2"
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  auto_stop_machines = false
+  auto_start_machines = true
+  min_machines_running = 1
+
+[[vm]]
+  cpu_kind = "shared"
+  cpus = 1
+  memory_mb = 256

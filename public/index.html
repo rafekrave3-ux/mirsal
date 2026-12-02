@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مرسال — شارك صورك بسرعة</title>
+<meta name="description" content="مرسال: ارفع صورك مضغوطة من غير ما تفقد جودتها، ابعت رابط بكلمة سر، والصور تتمسح لوحدها بعد يومين.">
+<style>
+  :root{--blue:#1e88e5;--blue2:#0d47a1;--bg:#f4f8fd;--card:#fff;--ink:#123;--muted:#5a6b7d;--ok:#1b8a4b;--err:#c62828}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:linear-gradient(135deg,#1565c0,#42a5f5);color:#fff;padding:22px 16px;text-align:center}
+  header img.logo{width:110px;height:110px;object-fit:cover;border-radius:50%;background:#fff;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+  header h1{margin:10px 0 2px;font-size:30px} header p{margin:0;opacity:.92}
+  main{max-width:860px;margin:0 auto;padding:18px 14px 60px}
+  .card{background:var(--card);border-radius:16px;box-shadow:0 2px 12px rgba(20,60,120,.08);padding:20px;margin-top:16px}
+  .drop{border:2px dashed #90caf9;border-radius:14px;padding:28px 12px;text-align:center;color:var(--muted);cursor:pointer}
+  .drop.over{border-color:var(--blue);background:#e3f2fd}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  label{font-size:14px;color:var(--muted);display:block;margin-bottom:4px}
+  input[type=password],select{padding:10px 12px;border:1px solid #cbd6e2;border-radius:10px;font-size:16px;width:100%}
+  .field{flex:1;min-width:180px}
+  button{background:var(--blue);color:#fff;border:0;border-radius:12px;padding:13px 22px;font-size:17px;cursor:pointer}
+  button:disabled{background:#90a4ae;cursor:not-allowed}
+  button.ghost{background:#e3f2fd;color:var(--blue2)}
+  .muted{color:var(--muted);font-size:14px}
+  .fileline{display:flex;justify-content:space-between;gap:8px;padding:8px 4px;border-bottom:1px solid #eef2f7;font-size:14px}
+  .fileline .st{white-space:nowrap}
+  .ok{color:var(--ok)} .err{color:var(--err)}
+  progress{width:100%;height:10px}
+  .linkbox{display:flex;gap:8px;margin-top:10px}
+  .linkbox input{flex:1;padding:10px;border:1px solid #cbd6e2;border-radius:10px;direction:ltr;text-align:left}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:14px}
+  .grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;cursor:pointer;background:#e8eef5}
+  .grid figcaption{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  video.mascot{width:150px;border-radius:14px;display:block;margin:0 auto}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+  <img class="logo" src="/logo.webp" alt="مرسال">
+  <h1>مرسال</h1>
+  <p>صورك توصل بسرعة — مضغوطة، بكلمة سر، وتتمسح بعد يومين</p>
+</header>
+<main>
+  <video class="mascot" src="/mascot.mp4" autoplay loop muted playsinline></video>
+
+  <!-- ============ UPLOAD ============ -->
+  <section id="uploadView" class="card">
+    <h2 style="margin-top:0">ارفع صورك</h2>
+    <p class="muted">الصور بتتضغط على جهازك قبل الرفع عشان توفر النت، من غير ما جودتها تقل. مفيش حد لعدد الصور ولا حجمها.</p>
+    <div class="drop" id="drop">اضغط هنا أو اسحب الصور وأفلتها<br><span class="muted">صور فقط — JPG / PNG / WebP</span></div>
+    <input type="file" id="picker" accept="image/*" multiple hidden>
+    <div class="row">
+      <div class="field"><label>كلمة السر للرابط (المستلم هيكتبها عشان يحمّل)</label>
+        <input type="password" id="pw" placeholder="مثال: 1234" autocomplete="off"></div>
+      <div class="field"><label>الصور تتمسح بعد</label>
+        <select id="expiry"><option value="1">يوم واحد</option><option value="2" selected>يومين (الافتراضي)</option><option value="7">أسبوع</option></select></div>
+    </div>
+    <div class="row"><button id="uploadBtn" disabled>ارفع الصور</button></div>
+    <div id="list" style="margin-top:10px"></div>
+    <div id="progressWrap" class="hidden" style="margin-top:12px">
+      <progress id="bar" max="100" value="0"></progress>
+      <div id="progressText" class="muted"></div>
+    </div>
+    <div id="done" class="hidden" style="margin-top:14px">
+      <h3>تم الرفع ✓</h3>
+      <p id="confirmLine"></p>
+      <p id="failLine" class="err"></p>
+      <div class="linkbox"><input id="shareLink" readonly><button id="copyBtn" type="button">نسخ الرابط</button></div>
+      <p class="muted">ابعت الرابط وكلمة السر للشخص اللي عايزه يحمّل الصور.</p>
+      <button class="ghost" id="againBtn" type="button">رفع مجموعة جديدة</button>
+    </div>
+  </section>
+
+  <!-- ============ VIEW / DOWNLOAD ============ -->
+  <section id="viewView" class="card hidden">
+    <h2 style="margin-top:0">تحميل الصور</h2>
+    <p id="viewMeta" class="muted"></p>
+    <div id="gate">
+      <label>اكتب كلمة السر عشان تشوف الصور وتحمّلها</label>
+      <div class="row"><div class="field"><input type="password" id="viewPw" placeholder="كلمة السر"></div>
+      <button id="unlockBtn" type="button">فتح</button></div>
+      <p id="gateErr" class="err"></p>
+    </div>
+    <div id="gallery" class="hidden">
+      <div class="row"><button id="zipBtn" type="button">تحميل الكل (ZIP)</button></div>
+      <progress id="zipBar" max="100" value="0" class="hidden" style="margin-top:10px"></progress>
+      <div id="zipText" class="muted"></div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const isView = location.pathname.startsWith('/s/');
+let files = [], share = null, accessToken = null, viewId = null;
+
+function fmt(n){ return n > 1048576 ? (n/1048576).toFixed(1)+' م.ب' : Math.max(1, Math.round(n/1024))+' ك.ب'; }
+
+/* ---------- client-side compression: keep original if small, else re-encode
+   at high quality (visually lossless), max 4000px. Thumbnails: 360px JPEG. ---------- */
+async function compress(file){
+  if (file.size <= 1024*1024) return { blob: file, thumb: await makeThumb(file) };
+  try{
+    const bmp = await createImageBitmap(file);
+    const scale = Math.min(1, 4000 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(bmp.width*scale); c.height = Math.round(bmp.height*scale);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    const mime = file.type === 'image/png' ? 'image/webp' : 'image/jpeg';
+    const blob = await new Promise(r => c.toBlob(r, mime, 0.85)) || file;
+    const out = (blob.size < file.size) ? new File([blob], file.name, { type: blob.type }) : file;
+    return { blob: out, thumb: await makeThumb(file) };
+  }catch(e){ return { blob: file, thumb: await makeThumb(file) }; }
+}
+async function makeThumb(file){
+  try{
+    const bmp = await createImageBitmap(file);
+    const scale = Math.min(1, 360 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(bmp.width*scale)); c.height = Math.max(1, Math.round(bmp.height*scale));
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    return await new Promise(r => c.toBlob(r, 'image/jpeg', 0.72));
+  }catch(e){ return null; }
+}
+
+/* ---------- upload view ---------- */
+if (!isView){
+  const drop = $('drop'), picker = $('picker');
+  drop.onclick = () => picker.click();
+  drop.ondragover = (e) => { e.preventDefault(); drop.classList.add('over'); };
+  drop.ondragleave = () => drop.classList.remove('over');
+  drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove('over'); addFiles(e.dataTransfer.files); };
+  picker.onchange = () => addFiles(picker.files);
+  function addFiles(list){
+    for (const f of list) if (f.type.startsWith('image/')) files.push({ file: f, state: 'جاهزة' });
+    renderList(); $('uploadBtn').disabled = !files.length;
+  }
+  function renderList(){
+    $('list').innerHTML = files.map((f,i) =>
+      `<div class="fileline"><span>${i+1}. ${f.file.name} (${fmt(f.file.size)})</span><span class="st ${f.state.includes('✓')?'ok':f.state.includes('✗')?'err':''}">${f.state}</span></div>`).join('');
+  }
+  $('againBtn').onclick = () => location.reload();
+  $('copyBtn').onclick = async () => { await navigator.clipboard.writeText($('shareLink').value); $('copyBtn').textContent = 'تم النسخ ✓'; };
+
+  $('uploadBtn').onclick = async () => {
+    const pw = $('pw').value.trim();
+    if (pw.length < 4){ alert('اكتب كلمة سر من 4 حروف أو أرقام على الأقل'); return; }
+    $('uploadBtn').disabled = true; $('progressWrap').classList.remove('hidden');
+    // 1) create the share
+    const r = await fetch('/api/shares', { method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ password: pw, expiresInDays: Number($('expiry').value) }) });
+    const created = await r.json();
+    if (!r.ok){ alert(created.error || 'حصل خطأ'); $('uploadBtn').disabled = false; return; }
+    share = created;
+    // 2) compress + upload, 3 at a time, one retry per photo
+    let done = 0, failed = [];
+    const setProgress = () => { $('bar').value = Math.round(done/files.length*100); $('progressText').textContent = `تم ${done} من ${files.length} — جاري الرفع...`; };
+    async function uploadOne(i){
+      const item = files[i];
+      item.state = 'بتتضغط...'; renderList();
+      const { blob, thumb } = await compress(item.file);
+      for (let attempt = 0; attempt < 2; attempt++){
+        try{
+          item.state = attempt ? 'إعادة المحاولة...' : 'بتترفع...'; renderList();
+          const fd = new FormData();
+          fd.append('file', blob, item.file.name);
+          if (thumb) fd.append('thumb', thumb, 'thumb.jpg');
+          const res = await fetch(`/api/shares/${share.id}/files`, { method:'POST', headers:{ 'x-upload-token': share.uploadToken }, body: fd });
+          if (!res.ok) throw new Error((await res.json().catch(()=>({}))).error || 'upload failed');
+          item.state = '✓ تمت'; renderList(); return;
+        }catch(e){ if (attempt === 1){ item.state = '✗ فشلت'; failed.push(item.file.name); renderList(); } }
+      }
+    }
+    let next = 0;
+    async function worker(){ while (next < files.length){ const i = next++; await uploadOne(i); done++; setProgress(); } }
+    await Promise.all([worker(), worker(), worker()]);
+    // 3) confirm the server-side count (never trust the local counter alone)
+    const st = await fetch(`/api/shares/${share.id}/status`, { headers:{ 'x-upload-token': share.uploadToken } }).then(r => r.json());
+    $('progressText').textContent = `انتهى الرفع.`;
+    $('done').classList.remove('hidden');
+    $('confirmLine').innerHTML = `السيرفر أكّد وصول <b>${st.serverCount} من ${files.length}</b> صورة. الرابط هيفضل شغال لحد ${new Date(st.expiresAt).toLocaleString('ar-EG')}.`;
+    $('failLine').textContent = failed.length ? `الصور دي فشلت بعد محاولتين، جرّب ترفعها تاني: ${failed.join('، ')}` : '';
+    $('shareLink').value = location.origin + share.url;
+  };
+}
+
+/* ---------- view / download ---------- */
+if (isView){
+  $('uploadView').classList.add('hidden');
+  $('viewView').classList.remove('hidden');
+  viewId = location.pathname.split('/')[2];
+  (async () => {
+    const r = await fetch(`/api/shares/${viewId}/public`);
+    const d = await r.json();
+    $('viewMeta').textContent = r.ok ? `${d.fileCount} صورة — الرابط هينتهي ${new Date(d.expiresAt).toLocaleString('ar-EG')}` : (d.error || 'الرابط مش موجود');
+    if (!r.ok) $('gate').classList.add('hidden');
+  })();
+  $('unlockBtn').onclick = async () => {
+    const r = await fetch(`/api/shares/${viewId}/unlock`, { method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ password: $('viewPw').value }) });
+    const d = await r.json();
+    if (!r.ok){ $('gateErr').textContent = d.error === 'wrong password' ? 'كلمة السر غلط، جرّب تاني' : (d.error || 'حصل خطأ'); return; }
+    accessToken = d.accessToken;
+    $('gate').classList.add('hidden'); $('gallery').classList.remove('hidden');
+    $('grid').innerHTML = d.files.map(f =>
+      `<figure style="margin:0"><img loading="lazy" src="/api/shares/${viewId}/thumb/${f.index}?token=${accessToken}" alt="" onclick="window.open('/api/shares/${viewId}/file/${f.index}?token=${accessToken}','_blank')"><figcaption>${f.name} (${fmt(f.size)})</figcaption></figure>`).join('');
+  };
+  $('zipBtn').onclick = async () => {
+    $('zipBar').classList.remove('hidden'); $('zipBtn').disabled = true;
+    $('zipText').textContent = 'بيجهّز ملف ZIP...';
+    const res = await fetch(`/api/shares/${viewId}/zip?token=${accessToken}`);
+    if (!res.ok){
+      const d = await res.json().catch(() => ({}));
+      $('zipText').textContent = d.missing
+        ? `في صور ناقصة على السيرفر ومتحملتش: ${d.missing.join('، ')} — جرّب تاني أو اطلب من اللي بعتها يرفعها من جديد.`
+        : (d.error || 'تحميل ZIP فشل، جرّب تاني.');
+      $('zipBtn').disabled = false; return;
+    }
+    const total = Number(res.headers.get('X-Total-Bytes') || 0);
+    const count = res.headers.get('X-File-Count');
+    const reader = res.body.getReader(); const chunks = []; let got = 0;
+    while (true){
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value); got += value.length;
+      if (total){ $('zipBar').value = Math.round(got/total*100); $('zipText').textContent = `بيحمّل... ${fmt(got)} من ${fmt(total)}`; }
+      else $('zipText').textContent = `بيحمّل... ${fmt(got)}`;
+    }
+    const blob = new Blob(chunks, { type: 'application/zip' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = `mirsal-${viewId}.zip`; a.click();
+    $('zipText').textContent = `تم تحميل ${count} صورة في ملف واحد ✓`;
+    $('zipBtn').disabled = false;
+  };
+}
+</script>
+</body>
+</html>

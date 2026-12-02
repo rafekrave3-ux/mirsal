@@ -1,0 +1,25 @@
+# Render Blueprint — deploy from GitHub in one click.
+# Free plan: web service sleeps after 15 min idle (~1 min wake-up on first visit).
+# Files live in Cloudflare R2, so sleeping/redeploys never lose photos.
+services:
+  - type: web
+    name: mirsal
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: STORAGE_DRIVER
+        value: r2
+      - key: R2_ACCOUNT_ID
+        sync: false
+      - key: R2_ACCESS_KEY_ID
+        sync: false
+      - key: R2_SECRET_ACCESS_KEY
+        sync: false
+      - key: R2_BUCKET
+        value: mirsal
+      - key: SHARE_TOKEN_SECRET
+        generateValue: true
